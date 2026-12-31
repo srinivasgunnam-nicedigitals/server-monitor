@@ -1,0 +1,14 @@
+[Unit]
+Description=AiVastra Server Monitor
+After=network.target
+
+[Service]
+Type=simple
+WorkingDirectory=/opt/server-monitor
+ExecStart=/usr/bin/python3 app.py
+Restart=always
+RestartSec=3
+EnvironmentFile=/opt/server-monitor/.env
+
+[Install]
+WantedBy=multi-user.target

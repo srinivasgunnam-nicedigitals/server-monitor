@@ -1,0 +1,59 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>AiVastra · Server Monitor</title>
+<style>
+:root{--bg:#f5f6f8;--surface:#ffffff;--text:#14161a;--muted:#6b7280;--border:#e5e7eb;--green:#16a34a;--green-bg:#dcfce7;--red:#dc2626;--red-bg:#fee2e2;--amber:#d97706;--blue:#2563eb;--shadow:0 8px 30px rgba(0,0,0,.06);--radius:14px}
+@media(prefers-color-scheme:dark){:root{--bg:#0d1117;--surface:#161b22;--text:#e6edf3;--muted:#8b949e;--border:#30363d;--green-bg:#0e2e1a;--red-bg:#3a1414}}
+*{box-sizing:border-box}body{margin:0;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;background:var(--bg);color:var(--text)}
+a{color:var(--blue);text-decoration:none}header{position:sticky;top:0;z-index:10;background:var(--surface);border-bottom:1px solid var(--border);padding:.9rem 1.5rem;display:flex;align-items:center;gap:.8rem}
+.logo{width:38px;height:38px;border-radius:10px;background:linear-gradient(135deg,#2563eb,#7c3aed);color:#fff;display:grid;place-items:center;font-weight:800}
+.wrap{max-width:1180px;margin:0 auto;padding:1.5rem}
+h1{font-size:1.25rem;margin:0}small.muted{color:var(--muted)}
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:1rem;margin:1.2rem 0}
+.stat{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:1.1rem;box-shadow:var(--shadow)}
+.stat b{font-size:1.8rem}.label{font-size:.82rem;color:var(--muted);letter-spacing:.02em}
+.bar{height:8px;border-radius:99px;background:var(--border);overflow:hidden;margin-top:.6rem}.bar i{display:block;height:100%;background:var(--blue);border-radius:99px;transition:.5s}
+.grid{display:grid;grid-template-columns:1fr 360px;gap:1rem;align-items:start}
+.card{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:1.1rem;box-shadow:var(--shadow)}
+.app{display:flex;align-items:flex-start;gap:.9rem;padding:1rem;border:1px solid var(--border);border-radius:12px;margin-bottom:.7rem;background:var(--surface)}
+.app .avatar{width:44px;height:44px;border-radius:10px;background:#eff6ff;color:#2563eb;display:grid;place-items:center;font-weight:800;flex-shrink:0}
+@media(prefers-color-scheme:dark){.app .avatar{background:#1e293b;color:#60a5fa}}
+.badge{font-size:.72rem;font-weight:700;padding:.25rem .6rem;border-radius:99px;letter-spacing:.03em}.up{background:var(--green-bg);color:var(--green)}.down{background:var(--red-bg);color:var(--red)}
+.mono{font-family:ui-monospace,Consolas,monospace;font-size:.82rem;word-break:break-all}
+.meta{display:flex;gap:1.1rem;margin-top:.45rem;font-size:.85rem;color:var(--muted);flex-wrap:wrap}
+button{border:0;border-radius:9px;padding:.55rem .95rem;font-weight:600;cursor:pointer;background:var(--blue);color:#fff}button:hover{opacity:.92}
+.ghost{background:transparent;color:var(--muted);border:1px solid var(--border);padding:.4rem .7rem;font-size:.82rem}
+input{width:100%;padding:.6rem .75rem;border:1px solid var(--border);border-radius:9px;background:var(--surface);color:var(--text);margin-bottom:.6rem}
+.row{display:flex;gap:.6rem}.grow{flex:1}.pulse{width:9px;height:9px;border-radius:50%;background:var(--green);display:inline-block;animation:p 2s infinite}
+@keyframes p{0%{box-shadow:0 0 0 0 rgba(22,163,74,.4)}100%{box-shadow:0 0 0 7px rgba(22,163,74,0)}}
+footer{color:var(--muted);font-size:.82rem;text-align:center;padding:1.5rem}
+@media(max-width:900px){.stats{grid-template-columns:repeat(2,1fr)}.grid{grid-template-columns:1fr}}
+</style></head>
+<body>
+<header><div class="logo">A</div><div><h1>AiVastra · Server Monitor</h1><small class="muted">Uptime • Health • Alerts</small></div><span style="flex:1"></span><span id="live" class="muted"><span class="pulse"></span> Live · <span id="count">30</span>s</span><button onclick="load()">↻ Check now</button></header>
+<div class="wrap">
+<div class="stats">
+<div class="stat"><div class="label">Apps Online</div><b id="online">–</b> <small class="muted">/ <span id="total">–</span></small></div>
+<div class="stat"><div class="label">CPU</div><b id="cpu">–</b><small class="muted">%</small><div class="bar"><i id="cpuBar" style="width:0%"></i></div></div>
+<div class="stat"><div class="label">RAM</div><b id="ram">–</b><small class="muted">%</small><div class="bar"><i id="ramBar" style="width:0%"></i></div></div>
+<div class="stat"><div class="label">Disk</div><b id="disk">–</b><small class="muted">%</small><div class="bar"><i id="diskBar" style="width:0%"></i></div></div>
+</div>
+<div class="grid">
+<section><h2 style="margin:.2rem 0 .9rem;font-size:1.05rem">Apps</h2><div id="apps"></div><h2 style="margin:1.2rem 0 .8rem;font-size:1.05rem">Alert recipients</h2><div id="recipients"></div></section>
+<aside class="card"><h3 style="margin-top:0">Add app</h3><form method="post" action="/api/apps"><input name="name" placeholder="App name" required><input name="url" placeholder="https://example.com/health" required><input name="token" placeholder="Admin token (if enabled)" type="password"><button style="width:100%">Add to monitor</button></form><h3>Add recipient</h3><form method="post" action="/api/recipients"><select name="kind" style="width:100%;padding:.6rem;border:1px solid var(--border);border-radius:9px;background:var(--surface);color:var(--text);margin-bottom:.6rem"><option value="whatsapp">WhatsApp number</option><option value="email">Email</option></select><input name="value" placeholder="919876543210 or email" required><input name="token" placeholder="Admin token (if enabled)" type="password"><button style="width:100%">Add recipient</button></form><p class="muted" style="font-size:.85rem">WhatsApp + email alerts fire once on Down and once on Up (every 30s check). Recipients in DB — no restart needed.</p></aside>
+</div><footer>AiVastra Server Monitor · <span id="ts"></span></footer>
+</div>
+<script>
+let n=30;
+async function load(){
+ n=30; ts.textContent=new Date().toLocaleTimeString();
+ const d=await (await fetch("/api/status")).json();
+ total.textContent=d.apps.length; online.textContent=d.apps.filter(a=>a.status=="UP").length;
+ cpu.textContent=Math.round(d.system.cpu); ram.textContent=Math.round(d.system.ram); disk.textContent=Math.round(d.system.disk);
+ cpuBar.style.width=d.system.cpu+"%"; ramBar.style.width=d.system.ram+"%"; diskBar.style.width=d.system.disk+"%";
+ recipients.innerHTML=(d.recipients||[]).map(r=>`<div class="app"><div class="avatar">${r.kind=='whatsapp'?'WA':'@'}</div><div style="flex:1"><b>${r.value}</b><div class="meta"><span>${r.kind}</span></div></div><form method="post" action="/api/recipients/${r.id}/delete"><button class="ghost">Remove</button></form></div>`).join('') || '<p class="muted">No recipients</p>';
+ apps.innerHTML=d.apps.map(a=>`<div class="app"><div class="avatar">${(a.name||"A")[0].toUpperCase()}</div><div style="flex:1"><div style="display:flex;gap:.6rem;align-items:center"><b>${a.name}</b><span class="badge ${a.status=='UP'?'up':'down'}">${a.status=='UP'?'● UP':'● DOWN'}</span></div><div class="mono muted" style="margin-top:.2rem;color:var(--muted)">${a.url}</div><div class="meta"><span>⏱ ${a.latency_ms} ms</span><span>HTTP ${a.code||'—'}</span><span>Uptime ${a.uptime}%</span></div></div><form method="post" action="/api/apps/${a.id}/delete"><button class="ghost" onclick="return confirm('Remove ${a.name}?')">Remove</button></form></div>`).join('');
+}
+setInterval(()=>{count.textContent=--n; if(n<=0) load()},1000);
+load();
+</script></body></html>

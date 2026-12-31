@@ -1,0 +1,9 @@
+Gmail alert setup:
+1. Google Account > Security > 2-Step Verification > App passwords > create "Server Monitor"
+2. Copy the 16-char password (this is MAIL_PASS, not your normal password)
+3. In PowerShell before starting:
+   $env:MAIL_USER="akashdhatrika@gmail.com"
+   $env:MAIL_PASS="xxxx xxxx xxxx xxxx"
+   $env:ALERT_TO="akashdhatrika@gmail.com"
+   python app.py
+Alert fires only on UP->DOWN transition (once, no spam), checked every 30s in background.

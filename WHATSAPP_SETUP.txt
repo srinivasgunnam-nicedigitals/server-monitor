@@ -1,0 +1,8 @@
+WhatsApp (CallMeBot) setup:
+1. WhatsApp > add contact +34 644 83 35 30 (CallMeBot) > send: I allow callmebot to send me messages
+2. Bot replies with your API key (e.g. 1234567)
+3. Set env before starting:
+   $env:WA_PHONE="919XXXXXXXXX"  (your number with country code, no + or spaces)
+   $env:WA_APIKEY="1234567"
+   python app.py
+Test URL: https://api.callmebot.com/whatsapp.php?phone=919XXXXXXXXX&text=hi&apikey=1234567

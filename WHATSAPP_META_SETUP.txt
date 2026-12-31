@@ -1,0 +1,14 @@
+Meta WhatsApp Cloud API (official) setup:
+1. https://developers.facebook.com/apps -> Create App (Business) -> add WhatsApp product
+2. WhatsApp -> API Setup: copy Phone number ID (e.g. 1023...) and temporary token
+3. Add your number as recipient: API Setup -> Add recipient phone numbers (verify OTP)
+4. For permanent: business.facebook.com -> Users -> System Users -> Add -> Assign app -> Generate token (whatsapp_business_messaging)
+5. Template (required for alerts outside 24h window): WhatsApp -> Message Templates -> create e.g. downtime_alert:
+   Category: Utility, Language: English (US), Body: "Downtime: {{1}} is down. URL: {{2}}"
+6. Set env and restart:
+   $env:WA_META_TOKEN="EAA..." (permanent token)
+   $env:WA_PHONE_ID="1023..."
+   $env:WA_TO="919XXXXXXXXX,919XXXXXXXXX,919XXXXXXXXX" (4-5 recipients, no +, comma-separated; each must be added as recipient in Meta)
+   $env:WA_TEMPLATE="downtime_alert" (optional; omit for free-text within 24h window)
+   python app.py
+Docs: https://developers.facebook.com/docs/whatsapp/cloud-api
